@@ -1,5 +1,4 @@
 "use client";
-
 import { useMemo, useState } from "react";
 import { Apple, CheckCircle2, Chrome, Lock, Mail, UserRound } from "lucide-react";
 import { createClient, hasSupabaseEnv } from "@/lib/supabase/client";
@@ -7,8 +6,8 @@ import { createClient, hasSupabaseEnv } from "@/lib/supabase/client";
 type AuthMode = "login" | "signup";
 type SignupStep = "form" | "verify";
 
-export function AuthShellCard() {
-  const [mode, setMode] = useState<AuthMode>("login");
+export function AuthShellCard({ initialMode = "login" }: { initialMode?: AuthMode }) {
+  const [mode, setMode] = useState<AuthMode>(initialMode);
   const [signupStep, setSignupStep] = useState<SignupStep>("form");
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
@@ -18,6 +17,7 @@ export function AuthShellCard() {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [oauthBusy, setOauthBusy] = useState<"google" | "apple" | null>(null);
 
   const supabaseReady = hasSupabaseEnv();
   const title = useMemo(() => {
@@ -173,7 +173,7 @@ export function AuthShellCard() {
   }
 
   async function handleOAuth(provider: "google" | "apple") {
-    setBusy(true);
+    setOauthBusy(provider);
     setError("");
     setMessage("");
     try {
@@ -187,7 +187,7 @@ export function AuthShellCard() {
       const { error } = await supabase.auth.signInWithOAuth({
         provider,
         options: {
-          redirectTo: `${origin}/auth/callback?next=${encodeURIComponent("/dashboard")}`,
+          redirectTo: `${origin}/auth/complete?next=${encodeURIComponent("/dashboard")}`,
         },
       });
 
@@ -195,7 +195,7 @@ export function AuthShellCard() {
         setError(error.message);
       }
     } finally {
-      setBusy(false);
+      setOauthBusy(null);
     }
   }
 
@@ -203,26 +203,28 @@ export function AuthShellCard() {
     <div className="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-[0_20px_80px_rgba(15,23,42,0.08)] sm:p-8">
       <div className="flex gap-3 rounded-2xl bg-slate-100 p-1">
         <button
+          type="button"
           onClick={() => {
             setMode("login");
             setSignupStep("form");
             setError("");
             setMessage("");
           }}
-          className={`flex-1 rounded-2xl px-4 py-3 text-sm font-semibold transition ${
+          className={`relative z-10 flex-1 cursor-pointer rounded-2xl px-4 py-3 text-sm font-semibold transition ${
             mode === "login" ? "bg-white text-slate-950 shadow-sm" : "text-slate-500"
           }`}
         >
           Login
         </button>
         <button
+          type="button"
           onClick={() => {
             setMode("signup");
             setSignupStep("form");
             setError("");
             setMessage("");
           }}
-          className={`flex-1 rounded-2xl px-4 py-3 text-sm font-semibold transition ${
+          className={`relative z-10 flex-1 cursor-pointer rounded-2xl px-4 py-3 text-sm font-semibold transition ${
             mode === "signup" ? "bg-white text-slate-950 shadow-sm" : "text-slate-500"
           }`}
         >
@@ -361,20 +363,22 @@ export function AuthShellCard() {
 
       <div className="grid gap-3 sm:grid-cols-2">
         <button
+          type="button"
           onClick={() => handleOAuth("google")}
-          disabled={busy || !supabaseReady}
-          className="inline-flex items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-900 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:text-slate-400"
+          disabled={oauthBusy === "apple" || oauthBusy === "google" || !supabaseReady}
+          className="relative z-10 inline-flex cursor-pointer items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-900 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:text-slate-400"
         >
           <Chrome className="h-4 w-4" />
-          Google
+          {oauthBusy === "google" ? "Opening Google..." : "Google"}
         </button>
         <button
+          type="button"
           onClick={() => handleOAuth("apple")}
-          disabled={busy || !supabaseReady}
-          className="inline-flex items-center justify-center gap-2 rounded-2xl bg-slate-950 px-4 py-3 text-sm font-semibold text-white transition hover:bg-black disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500"
+          disabled={oauthBusy === "apple" || oauthBusy === "google"}
+          className="relative z-10 inline-flex cursor-pointer items-center justify-center gap-2 rounded-2xl bg-slate-950 px-4 py-3 text-sm font-semibold text-white transition hover:bg-black disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500"
         >
           <Apple className="h-4 w-4" />
-          Apple
+          {oauthBusy === "apple" ? "Opening Apple..." : "Apple"}
         </button>
       </div>
 

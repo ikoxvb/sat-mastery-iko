@@ -1,11 +1,15 @@
-import { DirectAccessCard } from "@/components/auth/direct-access-card";
 import { AuthShellCard } from "@/components/auth/auth-shell-card";
 import { createClient, hasSupabaseEnv } from "@/lib/supabase/server";
-import { BookOpen, Brain, GraduationCap, ShieldCheck } from "lucide-react";
+import { ArrowRight, Brain, Sparkles, Target } from "lucide-react";
 import { cookies } from "next/headers";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 
-export default async function AuthPage() {
+export default async function AuthPage({
+  searchParams,
+}: {
+  searchParams?: Record<string, string | string[] | undefined>;
+}) {
   const cookieStore = cookies();
   const hasDirectAccess = cookieStore.get("sat_direct_access")?.value === "1";
   const supabase = createClient();
@@ -18,128 +22,163 @@ export default async function AuthPage() {
     redirect("/dashboard");
   }
 
+  const showSignIn =
+    searchParams?.signin === "1" ||
+    (Array.isArray(searchParams?.signin) && searchParams?.signin.includes("1"));
+  const showSignUp =
+    searchParams?.signup === "1" ||
+    (Array.isArray(searchParams?.signup) && searchParams?.signup.includes("1"));
+  const showAuthOnly = showSignIn || showSignUp;
+  const initialMode = showSignUp ? "signup" : "login";
+  const errorParam = searchParams?.error;
+  const errorMessage = Array.isArray(errorParam) ? errorParam[0] : errorParam;
+
   return (
-    <div className="min-h-screen bg-[radial-gradient(circle_at_top_left,_rgba(56,189,248,0.14),_transparent_30%),radial-gradient(circle_at_top_right,_rgba(129,140,248,0.18),_transparent_28%),linear-gradient(180deg,_#f8fafc,_#e2e8f0)] px-4 py-8 sm:px-6 lg:px-8">
-      <div className="mx-auto grid max-w-7xl gap-6 lg:grid-cols-[1.1fr_0.9fr]">
-        <div className="relative isolate overflow-hidden rounded-[2.5rem] bg-slate-950 p-8 text-white shadow-2xl sm:p-12">
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(34,211,238,0.35),transparent_30%),linear-gradient(135deg,rgba(15,23,42,0.98),rgba(30,41,59,0.9),rgba(29,78,216,0.72))]" />
-          <div className="absolute inset-0 opacity-20 [background-image:linear-gradient(rgba(255,255,255,0.16)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.16)_1px,transparent_1px)] [background-size:34px_34px]" />
-          <div className="absolute -left-20 top-24 h-56 w-56 rounded-full bg-cyan-400/20 blur-3xl" />
-          <div className="absolute right-0 top-0 h-72 w-72 rounded-full bg-indigo-500/25 blur-3xl" />
-          <div className="relative">
-            <div className="inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-2 text-sm font-semibold text-sky-100 backdrop-blur">
-              <GraduationCap className="h-4 w-4" />
-              SAT Mastery Login
-            </div>
-            <h1 className="mt-6 max-w-4xl text-5xl font-black leading-[0.95] tracking-[-0.05em] sm:text-6xl xl:text-7xl">
-              <span className="block bg-gradient-to-r from-white via-cyan-100 to-white bg-clip-text text-transparent [text-shadow:0_0_30px_rgba(255,255,255,0.18)]">
-                The future belongs
-              </span>
-              <span className="mt-2 block bg-gradient-to-r from-cyan-300 via-sky-200 to-indigo-200 bg-clip-text text-transparent [text-shadow:0_0_34px_rgba(56,189,248,0.28)]">
-                to those who prepare
-              </span>
-              <span className="mt-2 block text-white">
-                for it <span className="bg-gradient-to-r from-cyan-300 via-sky-300 to-indigo-300 bg-clip-text text-transparent">today.</span>
-              </span>
-            </h1>
-            <div className="mt-7 inline-flex max-w-2xl items-center gap-3 rounded-2xl border border-white/10 bg-white/8 px-5 py-4 backdrop-blur-sm">
-              <div className="h-3 w-3 rounded-full bg-cyan-300 shadow-[0_0_18px_rgba(103,232,249,0.9)]" />
-              <p className="text-xl font-semibold leading-8 text-slate-100">
-                Your <span className="bg-gradient-to-r from-cyan-300 to-sky-200 bg-clip-text text-transparent">1600</span> is not a dream, it&apos;s a plan.
-              </p>
-            </div>
+    <div className="min-h-screen overflow-hidden bg-[#060816] text-white">
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(14,165,233,0.22),transparent_22%),radial-gradient(circle_at_bottom_right,rgba(249,115,22,0.12),transparent_26%),linear-gradient(180deg,#07111c_0%,#08111a_40%,#0b1325_100%)]" />
+      <div className="absolute inset-0 opacity-[0.18] [background-image:linear-gradient(rgba(148,163,184,0.18)_1px,transparent_1px),linear-gradient(90deg,rgba(148,163,184,0.18)_1px,transparent_1px)] [background-size:52px_52px]" />
+      <div className="absolute inset-0 opacity-70 [background-image:radial-gradient(circle_at_20%_30%,rgba(129,140,248,0.9)_0,transparent_1.2%),radial-gradient(circle_at_78%_22%,rgba(56,189,248,0.85)_0,transparent_1%),radial-gradient(circle_at_64%_74%,rgba(168,85,247,0.65)_0,transparent_1.1%),radial-gradient(circle_at_32%_82%,rgba(99,102,241,0.75)_0,transparent_1%)] [background-size:240px_240px]" />
+      <div className="absolute left-[-10rem] top-24 h-80 w-80 rounded-full bg-violet-500/20 blur-3xl" />
+      <div className="absolute bottom-0 right-[-8rem] h-96 w-96 rounded-full bg-cyan-400/10 blur-3xl" />
 
-            <div className="mt-10 grid gap-4 md:grid-cols-3">
-              {[
-                {
-                  label: "Math + RW Bank",
-                  value: "20+",
-                  icon: BookOpen,
-                  tone: "from-white/12 via-cyan-400/8 to-transparent",
-                  glow: "shadow-[0_20px_60px_rgba(34,211,238,0.14)]",
-                  caption: "Structured practice lanes",
-                },
-                {
-                  label: "Vocabulary Words",
-                  value: "297",
-                  icon: Brain,
-                  tone: "from-white/12 via-sky-400/8 to-transparent",
-                  glow: "shadow-[0_20px_60px_rgba(96,165,250,0.14)]",
-                  caption: "Imported and quiz-ready",
-                },
-                {
-                  label: "Secure Access",
-                  value: "Ready",
-                  icon: ShieldCheck,
-                  tone: "from-indigo-300/18 via-sky-300/10 to-cyan-300/10",
-                  glow: "shadow-[0_24px_70px_rgba(99,102,241,0.18)]",
-                  caption: "Clean login experience",
-                },
-              ].map((item) => (
-                <div
-                  key={item.label}
-                  className={`group relative overflow-hidden rounded-[2rem] border border-white/10 bg-white/6 p-5 backdrop-blur-sm transition duration-300 hover:-translate-y-1 ${item.glow}`}
-                >
-                  <div className={`absolute inset-0 bg-gradient-to-br ${item.tone} opacity-90`} />
-                  <div className="absolute -right-10 -top-10 h-28 w-28 rounded-full bg-white/8 blur-2xl transition duration-300 group-hover:bg-cyan-300/10" />
-                  <div className="relative">
-                    <div className="inline-flex rounded-2xl border border-white/10 bg-white/10 p-3 text-sky-100">
-                      <item.icon className="h-5 w-5" />
-                    </div>
-                    <p className="mt-5 text-[0.82rem] font-semibold uppercase tracking-[0.28em] text-slate-300">{item.label}</p>
-                    <p className="mt-4 text-5xl font-black tracking-[-0.04em] text-white">{item.value}</p>
-                    <p className="mt-3 text-sm leading-6 text-slate-200/90">{item.caption}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
+      <div className="relative mx-auto min-h-screen max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+        {!showAuthOnly ? (
+          <div className="flex items-center justify-end gap-3 pb-8">
+            <a
+              href="/auth?signup=1"
+              className="inline-flex items-center rounded-2xl border border-white/10 bg-white/5 px-5 py-3 text-sm font-semibold text-slate-200 backdrop-blur transition hover:bg-white/10"
+            >
+              Sign Up
+            </a>
+            <a
+              href="/auth?signup=1"
+              className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-violet-500 to-fuchsia-500 px-5 py-3 text-sm font-semibold text-white shadow-[0_18px_50px_rgba(139,92,246,0.35)] transition hover:scale-[1.01]"
+            >
+              Start Free
+              <ArrowRight className="h-4 w-4" />
+            </a>
+          </div>
+        ) : null}
 
-            <div className="mt-8 overflow-hidden rounded-[2rem] border border-white/10 bg-white/6 backdrop-blur-sm">
-              <div className="border-b border-white/10 px-6 py-5">
-                <p className="text-sm font-semibold uppercase tracking-[0.28em] text-slate-300">What You Unlock</p>
-                <p className="mt-3 max-w-2xl text-lg leading-8 text-slate-100">
-                  A polished prep workspace designed to feel focused, motivating, and serious from the first login.
-                </p>
+        <div
+          className={
+            showAuthOnly
+              ? "flex min-h-screen items-center justify-center"
+              : "grid gap-10 lg:grid-cols-[1.02fr_0.98fr]"
+          }
+        >
+          {!showAuthOnly ? (
+            <section className="flex flex-col justify-center py-4 lg:min-h-[46rem] lg:py-10">
+              <div className="inline-flex w-fit items-center gap-2 rounded-full border border-sky-400/20 bg-sky-400/8 px-5 py-2 text-sm font-semibold text-sky-100 shadow-[0_0_0_1px_rgba(56,189,248,0.08)] backdrop-blur">
+                <span className="h-2.5 w-2.5 rounded-full bg-emerald-400 shadow-[0_0_14px_rgba(74,222,128,0.95)]" />
+                The Next SAT Breakthrough
               </div>
-              <div className="grid gap-4 px-6 py-6">
+
+              <h1 className="mt-8 max-w-4xl text-5xl font-black leading-[0.94] tracking-[-0.055em] text-white sm:text-6xl xl:text-[5.8rem]">
+                <span className="block bg-gradient-to-r from-sky-200 via-cyan-300 to-emerald-200 bg-clip-text text-transparent">
+                  Ace the Exam.
+                </span>
+                <span className="mt-1 block text-white">Reach the Top.</span>
+                <span className="mt-1 block text-white/30">Win Big.</span>
+              </h1>
+
+              <p className="mt-7 max-w-2xl text-lg leading-8 text-slate-300 sm:text-xl">
+                The future belongs to those who prepare for it today. Your 1600 is not a dream, it&apos;s a plan.
+              </p>
+
+              <div className="mt-9 flex flex-wrap gap-4">
+                <Link
+                  href="/auth?signup=1"
+                  className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-sky-500 to-cyan-500 px-7 py-4 text-base font-semibold text-white shadow-[0_18px_50px_rgba(14,165,233,0.35)] transition hover:scale-[1.01]"
+                >
+                  Start Now
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+                <div className="inline-flex items-center rounded-2xl border border-white/10 bg-white/5 px-6 py-4 text-base font-semibold text-slate-200 backdrop-blur">
+                  Serious prep. Clean execution.
+                </div>
+              </div>
+
+              <div className="mt-12 grid gap-4 sm:grid-cols-3">
                 {[
                   {
-                    badge: "01",
-                    title: "Dashboard momentum",
-                    text: "Track scores, streaks, and daily progress from one clean control center.",
+                    value: "3000+",
+                    label: "official-style drills",
+                    icon: Target,
                   },
                   {
-                    badge: "02",
-                    title: "Targeted SAT banks",
-                    text: "Move between Math and Reading & Writing topic banks without losing flow.",
+                    value: "297",
+                    label: "vocabulary words live",
+                    icon: Brain,
                   },
                   {
-                    badge: "03",
-                    title: "Vocabulary training",
-                    text: "Use imported flashcards, quiz mode, and speed match to build real word recall.",
+                    value: "24/7",
+                    label: "focus-ready platform",
+                    icon: Sparkles,
                   },
                 ].map((item) => (
-                  <div
-                    key={item.badge}
-                    className="flex items-start gap-4 rounded-[1.5rem] border border-white/10 bg-black/10 px-4 py-4 transition hover:border-cyan-300/20 hover:bg-white/8"
-                  >
-                    <div className="inline-flex min-w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-cyan-300 to-sky-400 px-3 py-2 text-sm font-black text-slate-950 shadow-[0_10px_30px_rgba(103,232,249,0.3)]">
-                      {item.badge}
-                    </div>
-                    <div>
-                      <p className="text-lg font-bold text-white">{item.title}</p>
-                      <p className="mt-1 text-sm leading-7 text-slate-200/90">{item.text}</p>
-                    </div>
+                  <div key={item.label} className="rounded-[1.75rem] border border-white/10 bg-white/[0.04] p-5 backdrop-blur">
+                    <item.icon className="h-5 w-5 text-cyan-300" />
+                    <p className="mt-5 text-4xl font-black tracking-[-0.04em] text-white">{item.value}</p>
+                    <p className="mt-2 text-sm uppercase tracking-[0.2em] text-slate-400">{item.label}</p>
                   </div>
                 ))}
               </div>
-            </div>
-          </div>
-        </div>
+            </section>
+          ) : null}
 
-        <div className="space-y-6">
-          <AuthShellCard />
-          <DirectAccessCard />
+          <section className="flex flex-col justify-center gap-6 py-4 lg:min-h-[46rem] lg:py-0">
+            {!showAuthOnly ? (
+              <div className="animate-auth-float ml-auto w-full max-w-[25rem] rounded-[2rem] border border-white/10 bg-white/[0.04] p-5 shadow-[0_25px_100px_rgba(2,6,23,0.45)] backdrop-blur-xl">
+                <div className="relative overflow-hidden rounded-[1.8rem] border border-white/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.05),rgba(255,255,255,0.02))] p-6">
+                  <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(56,189,248,0.16),transparent_24%),radial-gradient(circle_at_bottom_left,rgba(168,85,247,0.14),transparent_28%)]" />
+                  <div className="pointer-events-none absolute -right-10 top-4 h-28 w-28 animate-[pulse_4s_ease-in-out_infinite] rounded-full bg-cyan-300/10 blur-2xl" />
+                  <div className="flex items-start justify-between gap-4">
+                    <div>
+                      <p className="text-sm font-semibold uppercase tracking-[0.24em] text-slate-400">Projected Score</p>
+                      <p className="mt-5 animate-auth-score text-7xl font-black tracking-[-0.06em] text-white">1450</p>
+                      <p className="mt-2 text-base text-slate-400">focused pace, steady climb</p>
+                    </div>
+                    <div className="animate-auth-badge rounded-full border border-emerald-400/20 bg-emerald-400/10 px-4 py-2 text-sm font-semibold text-emerald-300">
+                      +150
+                    </div>
+                  </div>
+
+                  <div className="mt-8 grid gap-4 sm:grid-cols-2">
+                    <div className="rounded-[1.5rem] border border-white/10 bg-white/[0.04] p-4 transition duration-300 hover:-translate-y-1">
+                      <p className="text-sm text-slate-400">Verbal</p>
+                      <p className="mt-3 text-4xl font-black text-amber-300">650</p>
+                    </div>
+                    <div className="rounded-[1.5rem] border border-white/10 bg-white/[0.04] p-4 transition duration-300 hover:-translate-y-1">
+                      <p className="text-sm text-slate-400">Math</p>
+                      <p className="mt-3 text-4xl font-black text-cyan-300">800</p>
+                    </div>
+                  </div>
+
+                  <div className="mt-8">
+                    <div className="flex items-center justify-between text-sm text-slate-400">
+                      <span>Readiness</span>
+                      <span>92.5%</span>
+                    </div>
+                    <div className="mt-3 h-3 overflow-hidden rounded-full bg-white/10">
+                      <div className="animate-auth-progress h-full w-[92.5%] rounded-full bg-gradient-to-r from-violet-400 via-indigo-400 to-cyan-300" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ) : null}
+
+            {showAuthOnly ? (
+              <div className="grid w-full max-w-2xl gap-6" id="auth-panel">
+                {errorMessage ? (
+                  <div className="rounded-[1.5rem] border border-rose-400/30 bg-rose-500/10 px-5 py-4 text-sm font-medium text-rose-100 backdrop-blur">
+                    {errorMessage}
+                  </div>
+                ) : null}
+                <AuthShellCard initialMode={initialMode} />
+              </div>
+            ) : null}
+          </section>
         </div>
       </div>
     </div>

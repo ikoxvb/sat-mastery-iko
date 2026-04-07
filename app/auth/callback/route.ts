@@ -12,6 +12,8 @@ export async function GET(request: Request) {
   const next = searchParams.get("next") ?? "/dashboard";
   const redirectUrl = `${origin}${next}`;
   const response = NextResponse.redirect(redirectUrl);
+  const authRedirect = (message: string) =>
+    NextResponse.redirect(`${origin}/auth?signin=1&error=${encodeURIComponent(message)}`);
 
   if (!hasSupabaseEnv()) {
     return response;
@@ -37,7 +39,11 @@ export async function GET(request: Request) {
   );
 
   if (code) {
-    await supabase.auth.exchangeCodeForSession(code);
+    const { error } = await supabase.auth.exchangeCodeForSession(code);
+    if (error) {
+      return authRedirect(error.message);
+    }
+
     const {
       data: { user },
     } = await supabase.auth.getUser();
@@ -48,7 +54,7 @@ export async function GET(request: Request) {
   }
 
   if (tokenHash && type) {
-    await supabase.auth.verifyOtp({
+    const { error } = await supabase.auth.verifyOtp({
       token_hash: tokenHash,
       type: type as
         | "signup"
@@ -58,6 +64,9 @@ export async function GET(request: Request) {
         | "email"
         | "email_change",
     });
+    if (error) {
+      return authRedirect(error.message);
+    }
 
     const {
       data: { user },
@@ -66,6 +75,10 @@ export async function GET(request: Request) {
     if (user) {
       await ensureProfile(user);
     }
+  }
+
+  if (!code && !tokenHash) {
+    return authRedirect("Missing authentication token. Check your Supabase redirect URL settings.");
   }
 
   return response;

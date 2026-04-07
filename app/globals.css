@@ -52,3 +52,68 @@ input {
   padding: 0.08em 0.2em 0;
   font-size: 0.92em;
 }
+
+@keyframes authFloat {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes authScorePulse {
+  0%,
+  100% {
+    transform: scale(1);
+    text-shadow: 0 0 0 rgba(34, 211, 238, 0);
+  }
+  50% {
+    transform: scale(1.025);
+    text-shadow: 0 0 24px rgba(56, 189, 248, 0.22);
+  }
+}
+
+@keyframes authBadgeShift {
+  0%,
+  100% {
+    transform: translateY(0px);
+    box-shadow: 0 0 0 rgba(16, 185, 129, 0);
+  }
+  50% {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 30px rgba(16, 185, 129, 0.18);
+  }
+}
+
+@keyframes authProgressGlow {
+  0% {
+    width: 84%;
+    filter: saturate(1);
+  }
+  50% {
+    width: 92.5%;
+    filter: saturate(1.2);
+  }
+  100% {
+    width: 84%;
+    filter: saturate(1);
+  }
+}
+
+.animate-auth-float {
+  animation: authFloat 6s ease-in-out infinite;
+}
+
+.animate-auth-score {
+  animation: authScorePulse 4.8s ease-in-out infinite;
+}
+
+.animate-auth-badge {
+  animation: authBadgeShift 4.4s ease-in-out infinite;
+}
+
+.animate-auth-progress {
+  animation: authProgressGlow 5.5s ease-in-out infinite;
+}

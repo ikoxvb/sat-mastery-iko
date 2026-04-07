@@ -2,6 +2,7 @@ import Link from "next/link";
 import { BookOpen, LineChart, Target } from "lucide-react";
 import { CountdownCard } from "@/components/dashboard/countdown-card";
 import { LatestScoreCard } from "@/components/dashboard/latest-score-card";
+import { ProfileMenu } from "@/components/dashboard/profile-menu";
 import { StreakCard } from "@/components/dashboard/streak-card";
 import { createClient, hasSupabaseEnv } from "@/lib/supabase/server";
 import { ensureProfile } from "@/lib/supabase/profile";
@@ -31,18 +32,23 @@ export default async function DashboardPage() {
   return (
     <div className="space-y-6">
       <section className="rounded-[2rem] bg-slate-950 p-8 text-white shadow-xl">
-        <p className="text-sm uppercase tracking-[0.25em] text-slate-300">Dashboard</p>
-        <h1 className="mt-3 text-5xl font-bold leading-tight">Hello, {firstName}</h1>
-        <p className="mt-4 max-w-2xl text-lg text-slate-300">
-          Professional SAT preparation workspace inspired by modern prep products, with question bank access, exam focus mode, and real-time solving tools.
-        </p>
-        <div className="mt-6 flex flex-wrap gap-3">
-          <Link href="/dashboard/question-bank" className="rounded-2xl bg-white px-5 py-3 text-sm font-semibold text-slate-900">
-            Open Question Bank
-          </Link>
-          <Link href="/dashboard/take-test" className="rounded-2xl bg-brand-600 px-5 py-3 text-sm font-semibold text-white">
-            Take a Test
-          </Link>
+        <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
+          <div>
+            <p className="text-sm uppercase tracking-[0.25em] text-slate-300">Dashboard</p>
+            <h1 className="mt-3 text-5xl font-bold leading-tight">Hello, {firstName}</h1>
+            <p className="mt-4 max-w-2xl text-lg text-slate-300">
+              Professional SAT preparation workspace inspired by modern prep products, with question bank access, exam focus mode, and real-time solving tools.
+            </p>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <Link href="/dashboard/question-bank" className="rounded-2xl bg-white px-5 py-3 text-sm font-semibold text-slate-900">
+                Open Question Bank
+              </Link>
+              <Link href="/dashboard/take-test" className="rounded-2xl bg-brand-600 px-5 py-3 text-sm font-semibold text-white">
+                Take a Test
+              </Link>
+            </div>
+          </div>
+          {user ? <ProfileMenu initialFirstName={firstName} email={user.email ?? null} /> : null}
         </div>
       </section>
 

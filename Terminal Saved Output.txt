@@ -1,0 +1,24 @@
+Last login: Thu Feb 26 15:45:06 on ttys000
+azer@MacBook-Air ~ % cd /Users/azer/Desktop/c
+git remote -v
+git push -u origin main
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

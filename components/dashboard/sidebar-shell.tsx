@@ -1,6 +1,6 @@
 "use client";
 
-import { Menu, BookOpen, Calculator, Home, LineChart, Target, Type } from "lucide-react";
+import { Menu, BookOpen, Calculator, Home, LineChart, Shield, Target, Type } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
@@ -18,13 +18,16 @@ export function SidebarShell({
   children,
   userName,
   authSlot,
+  isAdmin = false,
 }: {
   children: React.ReactNode;
   userName: string | null;
   authSlot: React.ReactNode;
+  isAdmin?: boolean;
 }) {
   const pathname = usePathname();
   const [collapsed, setCollapsed] = useState(false);
+  const navItems = isAdmin ? [...items, { href: "/dashboard/admin", label: "Admin", icon: Shield }] : items;
 
   return (
     <div className="min-h-screen bg-slate-100 text-slate-900">
@@ -63,7 +66,7 @@ export function SidebarShell({
               )}
 
               <nav className="mt-6 space-y-2">
-                {items.map((item) => {
+                {navItems.map((item) => {
                   const active = pathname === item.href;
                   return (
                     <Link

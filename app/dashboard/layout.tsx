@@ -1,7 +1,9 @@
 import { createClient, hasSupabaseEnv } from "@/lib/supabase/server";
 import { ensureProfile } from "@/lib/supabase/profile";
 import { SignOutButton } from "@/components/auth/sign-out-button";
+import { PresenceHeartbeat } from "@/components/dashboard/presence-heartbeat";
 import { SidebarShell } from "@/components/dashboard/sidebar-shell";
+import { isAdminEmail } from "@/lib/supabase/admin";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
@@ -36,10 +38,12 @@ export default async function DashboardLayout({
 
   const profile = user ? await ensureProfile(user) : null;
   const firstName = profile?.first_name ?? getFirstName(user) ?? (hasDirectAccess ? "Ilgar" : null);
+  const isAdmin = isAdminEmail(user?.email);
 
   return (
     <SidebarShell
       userName={firstName}
+      isAdmin={isAdmin}
       authSlot={
         user ? (
           <div className="rounded-3xl border border-slate-200 bg-white p-4 shadow-sm">
@@ -60,6 +64,7 @@ export default async function DashboardLayout({
         ) : null
       }
     >
+      {user ? <PresenceHeartbeat /> : null}
       {children}
     </SidebarShell>
   );
